@@ -1,0 +1,674 @@
+<?xml version="1.0" ?>
+<robot name="ensam_of">
+
+<material name="black">
+  <color rgba="0.1 0.1 0.1 1.0"/>
+</material>
+
+<material name="white">
+  <color rgba="1.0 1.0 1.0 1.0"/>
+</material>
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="0.0011805844040623105 0.0004573874481188156 0.01673108034173355" rpy="0 0 0"/>
+    <mass value="0.9127785906666479"/>
+    <inertia ixx="0.0015541552163715747" iyy="0.00164251212302406" izz="0.0026633023491473627" ixy="1.2574419004627207e-05" iyz="-5.256482911944852e-06" ixz="-2.658792770866139e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Eje_Central1">
+  <inertial>
+    <origin xyz="-0.0020112826797022794 0.007350787651459818 0.03082175079587609" rpy="0 0 0"/>
+    <mass value="0.783437168562901"/>
+    <inertia ixx="0.0009092230879251808" iyy="0.0010762104486207909" izz="0.0006330478210826763" ixy="-1.119141484910881e-05" iyz="-0.00010369984157551106" ixz="-8.707332938511464e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 0.0 -0.054" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Eje_Central1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 0.0 -0.054" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Eje_Central1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Antebrazo1">
+  <inertial>
+    <origin xyz="0.0036053888522086398 -0.01155428021757737 0.06020149013578047" rpy="0 0 0"/>
+    <mass value="0.6612654107555871"/>
+    <inertia ixx="0.0019220327133695064" iyy="0.0019680629885857476" izz="0.00012690918224602044" ixy="-7.600715300966362e-06" iyz="-2.5373087171678705e-06" ixz="-1.8611236904894114e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.013826 -0.001607 -0.124276" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Antebrazo1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.013826 -0.001607 -0.124276" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Antebrazo1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="brazzo1">
+  <inertial>
+    <origin xyz="-0.0015793463088442563 0.008524807993884179 0.04093196971676616" rpy="0 0 0"/>
+    <mass value="0.41245928995446574"/>
+    <inertia ixx="0.0004472694614460204" iyy="0.00046817527339126225" izz="8.749808260513335e-05" ixy="-6.467689504319882e-07" iyz="4.4227310139618396e-06" ixz="-8.223739269656036e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.013862 -0.001611 -0.244276" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/brazzo1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.013862 -0.001611 -0.244276" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/brazzo1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Muneca1">
+  <inertial>
+    <origin xyz="0.0008551868550630455 -0.005500332448700421 0.021397541831261857" rpy="0 0 0"/>
+    <mass value="0.16883768223821513"/>
+    <inertia ixx="4.4696525527201936e-05" iyy="5.754268886513578e-05" izz="3.166794727075316e-05" ixy="-1.9005489111571423e-06" iyz="3.83094553759746e-06" ixz="-7.095055109537307e-07"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.012487 -0.012022 -0.334027" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Muneca1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.012487 -0.012022 -0.334027" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Muneca1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<!-- GARRA: Base_de_la_garra1 y todos sus componentes en BLANCO -->
+
+<link name="Base_de_la_garra1">
+  <inertial>
+    <origin xyz="-0.0003375058068483625 0.0021503412576855756 0.021839893112167164" rpy="0 0 0"/>
+    <mass value="0.1562805748820243"/>
+    <inertia ixx="8.867036235422204e-05" iyy="8.175443369929855e-05" izz="2.2764734251103577e-05" ixy="6.350058186194142e-07" iyz="-1.6266894576934332e-05" ixz="2.843045213493851e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.014137 0.002081 -0.366527" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Base_de_la_garra1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.014137 0.002081 -0.366527" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Base_de_la_garra1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Engranaje21">
+  <inertial>
+    <origin xyz="-0.0021379983655949175 0.0033926245105497937 0.012500965343215154" rpy="0 0 0"/>
+    <mass value="0.027335832080192107"/>
+    <inertia ixx="5.761419687864283e-06" iyy="5.413404245458407e-06" izz="1.114608964764445e-06" ixy="-1.459999048063627e-07" iyz="-1.1002220870745061e-06" ixz="-6.65445749610855e-07"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.009337 -0.014727 -0.404738" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Engranaje21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.009337 -0.014727 -0.404738" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Engranaje21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Engranaje11">
+  <inertial>
+    <origin xyz="-0.0011664496247556343 -0.004254856688315199 0.010734909131409509" rpy="0 0 0"/>
+    <mass value="0.03206775573397521"/>
+    <inertia ixx="6.516500839680306e-06" iyy="6.087279433203245e-06" izz="1.5664603925375437e-06" ixy="3.493426381739857e-07" iyz="1.4102604360206514e-06" ixz="-1.0131023134960122e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.011655 0.005231 -0.404851" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Engranaje11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.011655 0.005231 -0.404851" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Engranaje11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Barra11">
+  <inertial>
+    <origin xyz="0.004872587159053046 -0.0011296175000247558 0.015151986270738382" rpy="0 0 0"/>
+    <mass value="0.020498183462713038"/>
+    <inertia ixx="2.590043091822876e-06" iyy="3.115119008292519e-06" izz="8.344636227117184e-07" ixy="-6.081178621908602e-08" iyz="2.5464201500581966e-07" ixz="-3.498001146143401e-08"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.008784 0.002032 -0.425681" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Barra11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.008784 0.002032 -0.425681" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Barra11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Barra21">
+  <inertial>
+    <origin xyz="0.004715384275731756 0.00022638084234333916 0.01524161422370085" rpy="0 0 0"/>
+    <mass value="0.0204981817110583"/>
+    <inertia ixx="2.590584374354693e-06" iyy="3.142065734152745e-06" izz="8.06975808475418e-07" ixy="-6.471041539406109e-08" iyz="4.801061005874042e-08" ixz="-1.1120996026996763e-08"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.007249 -0.011189 -0.425606" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Barra21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.007249 -0.011189 -0.425606" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Barra21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pinza11">
+  <inertial>
+    <origin xyz="0.003417187970706611 0.006439349154458556 0.029283161416254755" rpy="0 0 0"/>
+    <mass value="0.05715082300311308"/>
+    <inertia ixx="1.942554611824264e-05" iyy="1.9074212833652612e-05" izz="2.998452291054487e-06" ixy="2.5466391073855092e-08" iyz="-3.920802464330882e-06" ixz="3.2800487567268824e-07"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.010797 0.014199 -0.438346" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pinza11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.010797 0.014199 -0.438346" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pinza11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pinza21">
+  <inertial>
+    <origin xyz="0.004947533989495524 -0.006641272521566672 0.02886989194534262" rpy="0 0 0"/>
+    <mass value="0.057436865819781135"/>
+    <inertia ixx="1.966426226216421e-05" iyy="1.8969742519628005e-05" izz="3.369350235645513e-06" ixy="9.709819846932901e-08" iyz="4.596761346327503e-06" ixz="-6.374914054569085e-07"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00669 -0.020981 -0.438753" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pinza21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.00669 -0.020981 -0.438753" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pinza21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Tapa_Base1">
+  <inertial>
+    <origin xyz="0.001851595831564472 -0.0005849513091165193 0.0010544925913868715" rpy="0 0 0"/>
+    <mass value="0.0629467043287671"/>
+    <inertia ixx="3.905684766550486e-05" iyy="3.838562571439524e-05" izz="7.72778727158004e-05" ixy="-4.3714089569074587e-07" iyz="2.8367639167947284e-08" ixz="-1.1866261028989017e-07"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 -0.0 0.00275" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_Base1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 -0.0 0.00275" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_Base1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pata11">
+  <inertial>
+    <origin xyz="0.07274414346922095 -0.11073405763369457 -0.1565573860241425" rpy="0 0 0"/>
+    <mass value="0.08854183869227938"/>
+    <inertia ixx="4.9419127757295935e-05" iyy="2.5737601301093946e-05" izz="7.337025934695722e-05" ixy="-3.23036731528436e-05" iyz="3.931526237147955e-06" ixz="2.7462803138357313e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.011565 -0.19778 -0.158356" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="0.011565 -0.19778 -0.158356" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pata21">
+  <inertial>
+    <origin xyz="-0.15571124542825165 -0.11425744204572988 -0.15881238614292917" rpy="0 0 0"/>
+    <mass value="0.08854176399324139"/>
+    <inertia ixx="4.69859166198211e-05" iyy="2.8169904990140316e-05" izz="7.33693587006421e-05" ixy="3.309373508542888e-05" iyz="3.826771700717556e-06" ixz="-2.890452137655524e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.091831 -0.199341 -0.160611" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.091831 -0.199341 -0.160611" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata21.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pata51">
+  <inertial>
+    <origin xyz="0.1466090246290162 -0.3268741661433509 -0.15215338543485704" rpy="0 0 0"/>
+    <mass value="0.08854177797542188"/>
+    <inertia ixx="9.011189583593262e-06" iyy="6.614509534838119e-05" izz="7.336982374692982e-05" ixy="1.9174170036297708e-05" iyz="-1.3969587785782847e-06" ixz="4.587746970126776e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.044918 -0.295588 -0.153952" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata51.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="0.044918 -0.295588 -0.153952" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata51.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pata41">
+  <inertial>
+    <origin xyz="-0.0361946668715548 -0.4639788632099082 -0.15168738659239892" rpy="0 0 0"/>
+    <mass value="0.08854180955214527"/>
+    <inertia ixx="7.195968619829103e-05" iyy="3.196732184585525e-06" izz="7.336994768998876e-05" ixy="1.2790758278776335e-06" iyz="-4.794884468844017e-06" ixz="8.910078319257718e-08"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.037864 -0.357597 -0.153486" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata41.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.037864 -0.357597 -0.153486" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata41.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pata31">
+  <inertial>
+    <origin xyz="-0.22303832231287452 -0.3325744385783037 -0.1558023858905944" rpy="0 0 0"/>
+    <mass value="0.08854181431199135"/>
+    <inertia ixx="1.0514793660395584e-05" iyy="6.464149887533302e-05" izz="7.336982311862013e-05" ixy="-2.124365984199376e-05" iyz="-1.566446362519521e-06" ixz="-4.5326802571951035e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.122379 -0.298113 -0.157601" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata31.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.122379 -0.298113 -0.157601" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Pata31.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Tapa_Eje1">
+  <inertial>
+    <origin xyz="0.005686968115557928 -0.00019628082171662883 0.019767166912964887" rpy="0 0 0"/>
+    <mass value="0.047951923919619215"/>
+    <inertia ixx="2.4844613952855726e-05" iyy="3.9434951333162395e-05" izz="1.5324036338432376e-05" ixy="-1.003813035341502e-06" iyz="8.622515368899967e-07" ixz="-1.1368134522453862e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.019183 -0.028226 -0.077" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_Eje1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="0.019183 -0.028226 -0.077" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_Eje1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Tapa_garra1">
+  <inertial>
+    <origin xyz="-0.0009128487479822143 4.3555469094653555e-05 0.01480760393932623" rpy="0 0 0"/>
+    <mass value="0.019646092289639396"/>
+    <inertia ixx="4.321154555700542e-06" iyy="2.49878507465294e-06" izz="1.885294614705472e-06" ixy="2.1438268200687222e-07" iyz="-5.897022666430081e-09" ixz="-9.85437168040407e-09"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00324 -0.00385 -0.394085" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_garra1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="white"><color rgba="1.0 1.0 1.0 1.0"/></material>
+  </visual>
+  <collision>
+    <origin xyz="-0.00324 -0.00385 -0.394085" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://ensam_of/meshes/Tapa_garra1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="Joint_1" type="continuous">
+  <origin xyz="0.0 0.0 0.054" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Eje_Central1"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+</joint>
+<transmission name="Joint_1_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_1">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_1_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_2" type="continuous">
+  <origin xyz="0.013826 0.001607 0.070276" rpy="0 0 0"/>
+  <parent link="Eje_Central1"/>
+  <child link="Antebrazo1"/>
+  <axis xyz="-0.115469 0.993311 0.0"/>
+</joint>
+<transmission name="Joint_2_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_2">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_2_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_3" type="continuous">
+  <origin xyz="3.6e-05 4e-06 0.12" rpy="0 0 0"/>
+  <parent link="Antebrazo1"/>
+  <child link="brazzo1"/>
+  <axis xyz="0.115469 -0.993311 -0.0"/>
+</joint>
+<transmission name="Joint_3_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_3">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_3_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_4" type="continuous">
+  <origin xyz="-0.001375 0.010411 0.089751" rpy="0 0 0"/>
+  <parent link="brazzo1"/>
+  <child link="Muneca1"/>
+  <axis xyz="0.000392 4.6e-05 1.0"/>
+</joint>
+<transmission name="Joint_4_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_4">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_4_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_5" type="continuous">
+  <origin xyz="0.00165 -0.014103 0.0325" rpy="0 0 0"/>
+  <parent link="Muneca1"/>
+  <child link="Base_de_la_garra1"/>
+  <axis xyz="0.115318 -0.993329 0.0"/>
+</joint>
+<transmission name="Joint_5_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_5">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_5_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Griper" type="continuous">
+  <origin xyz="-0.0048 0.016808 0.038211" rpy="0 0 0"/>
+  <parent link="Base_de_la_garra1"/>
+  <child link="Engranaje21"/>
+  <axis xyz="0.993313 0.115317 -0.005641"/>
+</joint>
+<transmission name="Joint_Griper_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Griper">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Griper_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Rightserve" type="continuous">
+  <origin xyz="-0.002482 -0.00315 0.038324" rpy="0 0 0"/>
+  <parent link="Base_de_la_garra1"/>
+  <child link="Engranaje11"/>
+  <axis xyz="0.993313 0.115317 -0.005641"/>
+  <mimic joint="Joint_Griper" multiplier="-1" offset="0"/>
+</joint>
+<transmission name="Joint_Rightserve_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Rightserve">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Rightserve_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Rightbar" type="continuous">
+  <origin xyz="-0.005353 4.9e-05 0.059154" rpy="0 0 0"/>
+  <parent link="Base_de_la_garra1"/>
+  <child link="Barra11"/>
+  <axis xyz="0.993313 0.115317 -0.005641"/>
+  <mimic joint="Joint_Griper" multiplier="-1" offset="0"/>
+</joint>
+<transmission name="Joint_Rightbar_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Rightbar">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Rightbar_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Leftbar" type="continuous">
+  <origin xyz="-0.006888 0.01327 0.059079" rpy="0 0 0"/>
+  <parent link="Base_de_la_garra1"/>
+  <child link="Barra21"/>
+  <axis xyz="0.993313 0.115317 -0.005641"/>
+  <mimic joint="Joint_Griper" multiplier="1" offset="0"/>
+</joint>
+<transmission name="Joint_Leftbar_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Leftbar">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Leftbar_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Rightclamp" type="continuous">
+  <origin xyz="-0.000858 -0.008968 0.033495" rpy="0 0 0"/>
+  <parent link="Engranaje11"/>
+  <child link="Pinza11"/>
+  <axis xyz="-0.993313 -0.115317 0.005641"/>
+  <mimic joint="Joint_Griper" multiplier="-1" offset="0"/>
+</joint>
+<transmission name="Joint_Rightclamp_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Rightclamp">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Rightclamp_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Joint_Leftclamp" type="continuous">
+  <origin xyz="-0.002647 0.006254 0.034015" rpy="0 0 0"/>
+  <parent link="Engranaje21"/>
+  <child link="Pinza21"/>
+  <axis xyz="-0.993313 -0.115317 0.005641"/>
+  <mimic joint="Joint_Griper" multiplier="1" offset="0"/>
+</joint>
+<transmission name="Joint_Leftclamp_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="Joint_Leftclamp">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="Joint_Leftclamp_actr">
+    <hardwareInterface>PositionJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<joint name="Rigida_12" type="fixed">
+  <origin xyz="0.0 0.0 -0.00275" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Tapa_Base1"/>
+</joint>
+
+<joint name="Rigida_13" type="fixed">
+  <origin xyz="-0.011565 0.19778 0.158356" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pata11"/>
+</joint>
+
+<joint name="Rigida_14" type="fixed">
+  <origin xyz="0.091831 0.199341 0.160611" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pata21"/>
+</joint>
+
+<joint name="Rigida_15" type="fixed">
+  <origin xyz="-0.044918 0.295588 0.153952" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pata51"/>
+</joint>
+
+<joint name="Rigida_16" type="fixed">
+  <origin xyz="0.037864 0.357597 0.153486" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pata41"/>
+</joint>
+
+<joint name="Rigida_17" type="fixed">
+  <origin xyz="0.122379 0.298113 0.157601" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pata31"/>
+</joint>
+
+<joint name="Rigida_18" type="fixed">
+  <origin xyz="-0.019183 0.028226 0.023" rpy="0 0 0"/>
+  <parent link="Eje_Central1"/>
+  <child link="Tapa_Eje1"/>
+</joint>
+
+<joint name="Rigida_19" type="fixed">
+  <origin xyz="-0.010897 0.005931 0.027558" rpy="0 0 0"/>
+  <parent link="Base_de_la_garra1"/>
+  <child link="Tapa_garra1"/>
+</joint>
+
+</robot>

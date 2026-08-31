@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Teach Pendant - Robot Serial</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/roslib/build/roslib.min.js"></script>
+  <script src="https://unpkg.com/three@0.146.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.146.0/examples/js/loaders/STLLoader.js"></script>
+  <script src="https://unpkg.com/urdf-loader@0.12.6/umd/URDFLoader.js"></script>
+
+  <style>
+    :root {
+      --bg: #070b10;
+      --panel: rgba(18, 24, 32, 0.92);
+      --panel2: rgba(12, 18, 26, 0.88);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #e8eef6;
+      --muted: #9ba9ba;
+      --blue: #3c8cff;
+      --green: #25c16f;
+      --orange: #e89b2d;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --dark: #263143;
+      --shadow: 0 24px 70px rgba(0,0,0,.45);
+      --radius: 18px;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--sans);
+      background: radial-gradient(circle at center, #172233 0%, #0b111a 56%, #05070b 100%);
+    }
+
+    #viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #viewer:active { cursor: grabbing; }
+
+    .top-title {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .top-title h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .top-title .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .top-pills {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: rgba(12,18,26,.72);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      color: #d7ffe6;
+      background: rgba(17,92,52,.45);
+      border-color: rgba(39,196,107,.55);
+    }
+
+    .pill.warn {
+      color: #fff4d6;
+      background: rgba(96,64,18,.45);
+      border-color: rgba(240,164,50,.55);
+    }
+
+    .pill.bad {
+      color: #ffe1e1;
+      background: rgba(92,24,24,.45);
+      border-color: rgba(239,68,68,.55);
+    }
+
+    .left-stack {
+      position: fixed;
+      top: 96px;
+      left: 22px;
+      width: 310px;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .status-card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      pointer-events: auto;
+    }
+
+    .card-title {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 900;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 130px;
+      overflow: auto;
+    }
+
+    .joint-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .joint-item {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px;
+      padding: 7px 8px;
+      color: var(--muted);
+    }
+
+    .quick-block {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      width: 310px;
+      z-index: 10;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .right-rail {
+      position: fixed;
+      right: 22px;
+      top: 96px;
+      width: 190px;
+      z-index: 11;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-button {
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(12,18,26,.78);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      cursor: pointer;
+      text-align: left;
+      padding: 0 14px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .rail-button:hover,
+    .rail-button.active {
+      border-color: rgba(60,140,255,.65);
+      background: rgba(28,74,132,.68);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 96px;
+      right: 224px;
+      width: 390px;
+      max-height: calc(100vh - 118px);
+      overflow: auto;
+      z-index: 10;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      display: block;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .drawer.hidden { display: none; }
+
+    .drawer-panel { display: none; }
+    .drawer-panel.active { display: block; }
+
+    .section-label {
+      margin: 16px 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .section-label:first-child { margin-top: 0; }
+
+    .panel-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .panel-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    button { font-family: var(--sans); }
+
+    .action-button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .12s ease, filter .12s ease;
+      box-shadow: inset 0 -16px 24px rgba(0,0,0,.12);
+    }
+
+    .action-button:hover { filter: brightness(1.08); }
+    .action-button:active { transform: scale(.985); }
+
+    .action-button:disabled {
+      opacity: .38;
+      cursor: not-allowed;
+      filter: grayscale(.5);
+    }
+
+    .blue { background: linear-gradient(180deg, #4c9aff, #2563eb); }
+    .green { background: linear-gradient(180deg, #2dd879, #159451); }
+    .orange { background: linear-gradient(180deg, #f3b34d, #c67812); }
+    .red { background: linear-gradient(180deg, #f45b5b, #c92525); }
+    .dark { background: linear-gradient(180deg, #3a4658, #1f2937); }
+    .purple { background: linear-gradient(180deg, #9b6dff, #6d28d9); }
+
+    .wide { width: 100%; }
+    .danger-stop { min-height: 50px; font-size: 14px; letter-spacing: .08em; }
+
+    .field-group { margin-bottom: 10px; }
+
+    .field-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      outline: none;
+      padding: 0 10px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      height: 30px;
+      accent-color: var(--blue);
+    }
+
+    .xyz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-card {
+      border: 1px solid rgba(60,140,255,.35);
+      background: rgba(60,140,255,.10);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mode-title {
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .mode-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .speed-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .waypoint-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .waypoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .waypoint-item {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(130,160,210,.22);
+      background: linear-gradient(180deg, rgba(21,30,48,.88), rgba(14,20,34,.94));
+      box-shadow: 0 10px 24px rgba(0,0,0,.24);
+    }
+
+    .waypoint-index {
+      height: 34px;
+      width: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dbeafe;
+      font-weight: 900;
+      font-size: 13px;
+      background: rgba(60,140,255,.18);
+      border: 1px solid rgba(60,140,255,.42);
+    }
+
+    .waypoint-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #f5f7fb;
+    }
+
+    .waypoint-desc {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #aebbd1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .waypoint-badge {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .05em;
+      border: 1px solid transparent;
+    }
+
+    .badge-open {
+      color: #b8ffd7;
+      background: rgba(23,130,74,.18);
+      border-color: rgba(49,199,112,.34);
+    }
+
+    .badge-close {
+      color: #ffd8a8;
+      background: rgba(179,113,17,.18);
+      border-color: rgba(230,155,39,.34);
+    }
+
+    .waypoint-empty {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(140,160,190,.28);
+      color: #92a0b6;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .topic-chip {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 1100px) {
+      .drawer {
+        right: 22px;
+        top: 154px;
+        width: min(390px, calc(100vw - 44px));
+      }
+
+      .right-rail {
+        top: 96px;
+        right: 22px;
+        width: calc(100vw - 44px);
+        flex-direction: row;
+        overflow-x: auto;
+      }
+
+      .rail-button { min-width: 150px; }
+      .left-stack { width: 270px; }
+      .quick-block { width: 270px; }
+    }
+
+    @media (max-width: 760px) {
+      .top-title { left: 14px; top: 12px; }
+      .top-title h1 { font-size: 16px; }
+      .top-title .subtitle { font-size: 10px; }
+
+      .top-pills {
+        top: 58px;
+        left: 14px;
+        right: 14px;
+        justify-content: flex-start;
+      }
+
+      .left-stack { display: none; }
+
+      .right-rail {
+        top: 104px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+      }
+
+      .drawer {
+        left: 14px;
+        right: 14px;
+        top: 158px;
+        width: auto;
+        max-height: calc(100vh - 248px);
+      }
+
+      .quick-block {
+        left: 14px;
+        right: 14px;
+        width: auto;
+        bottom: 14px;
+      }
+
+      .rail-button {
+        min-width: 138px;
+        height: 40px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="viewer"></div>
+
+  <div class="top-title">
+    <h1>TEACH PENDANT</h1>
+    <div class="subtitle">Manipulador serial ROS 2 + Micro-ROS</div>
+  </div>
+
+  <div class="top-pills">
+    <div id="connectionPill" class="pill bad">DESCONECTADO</div>
+    <div id="robotPill" class="pill warn">ROBOT BLOQUEADO</div>
+    <div id="speedPill" class="pill">VEL 100%</div>
+  </div>
+
+  <div class="left-stack">
+    <div class="status-card">
+      <div class="card-title">Estado backend</div>
+      <div id="backendStatus" class="status-text">Esperando conexión.</div>
+    </div>
+
+    <div class="status-card">
+      <div class="card-title">Joint states</div>
+      <div id="jointGrid" class="joint-grid">
+        <div class="joint-item">J1: --</div>
+        <div class="joint-item">J2: --</div>
+        <div class="joint-item">J3: --</div>
+        <div class="joint-item">J4: --</div>
+        <div class="joint-item">J5: --</div>
+        <div class="joint-item">G: --</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-block">
+    <div class="quick-row">
+      <button class="action-button blue" onclick="startMiniRviz()">INICIAR VISTA 3D</button>
+      <button class="action-button dark" onclick="resetCamera()">RESET CÁMARA</button>
+    </div>
+
+    <div class="quick-row">
+      <button id="enableBtn" class="action-button green" onclick="enableRobot()">ENABLE ROBOT</button>
+      <button id="disableBtn" class="action-button orange" onclick="disableRobot()">DISABLE ROBOT</button>
+    </div>
+
+    <button class="action-button red wide danger-stop" onclick="emergencyStop()">STOP</button>
+  </div>
+
+  <div class="right-rail">
+    <button class="rail-button active" data-panel="operator" onclick="openPanel('operator')">OPERADOR</button>
+    <button class="rail-button" data-panel="manual" onclick="openPanel('manual')">MANUAL</button>
+    <button class="rail-button" data-panel="program" onclick="openPanel('program')">PROGRAMA</button>
+    <button class="rail-button" data-panel="teach" onclick="openPanel('teach')">TEACH</button>
+    <button class="rail-button" data-panel="diagnostic" onclick="openPanel('diagnostic')">ESTADO</button>
+    <button class="rail-button" data-panel="connection" onclick="openPanel('connection')">CONEXIÓN</button>
+  </div>
+
+  <div id="drawer" class="drawer">
+    <div class="drawer-header">
+      <div id="drawerTitle" class="drawer-title">OPERADOR</div>
+      <button class="drawer-close" onclick="toggleDrawer()">×</button>
+    </div>
+
+    <div id="panel-operator" class="drawer-panel active">
+      <div class="mode-card">
+        <div class="mode-title">Modo Operador</div>
+        <div class="mode-text">
+          Pantalla de ejecución. Para la demostración principal usa PLAY DLS: reproduce waypoints como trayectoria operacional.
+        </div>
+      </div>
+
+      <div class="section-label">Programa principal</div>
+      <div class="panel-grid-2">
+        <button class="action-button blue robot-action" onclick="sendCommand('run')">RUN PICK & PLACE</button>
+        <button class="action-button purple robot-action" onclick="sendPlayDLS()">PLAY DLS</button>
+      </div>
+
+      <div class="section-label">Repeticiones</div>
+      <div class="field-group">
+        <input id="repeatInputOperator" type="number" min="1" max="50" step="1" value="1" />
+      </div>
+
+      <div class="section-label">Velocidad</div>
+      <div class="speed-readout">
+        <span>Escala de movimiento</span>
+        <strong id="speedValue">100%</strong>
+      </div>
+      <input id="speedSlider" type="range" min="30" max="130" step="5" value="100" oninput="setSpeedFromSlider(this.value)" onchange="publishSpeed()" />
+
+      <div class="hint">
+        PLAY DLS usa los XYZ grabados de la punta media del gripper y los sigue con Jacobiano + Damped Least Squares.
+      </div>
+    </div>
+
+    <div id="panel-manual" class="drawer-panel">
+      <div class="section-label">Poses rápidas</div>
+      <div class="panel-grid-2">
+        <button class="action-button dark robot-action" onclick="sendCommand('home')">HOME</button>
+        <button class="action-button blue robot-action" onclick="sendCommand('safe')">SAFE</button>
+      </div>
+
+      <div class="section-label">Gripper</div>
+      <div class="panel-grid-2">
+        <button class="action-button green robot-action" onclick="sendCommand('open')">ABRIR GARRA</button>
+        <button class="action-button orange robot-action" onclick="sendCommand('close')">CERRAR GARRA</button>
+      </div>
+
+      <div class="section-label">Movimiento XYZ</div>
+      <div class="xyz-grid">
+        <div class="field-group">
+          <div class="field-label">X [m]</div>
+          <input id="xInput" type="number" step="0.005" value="0.200" />
+        </div>
+        <div class="field-group">
+          <div class="field-label">Y [m]</div>
+          <input id="yInput" type="number" step="0.005" value="0.000" />
+        </div>
+        <div class="field-group">
+          <div class="field-label">Z [m]</div>
+          <input id="zInput" type="number" step="0.005" value="0.180" />
+        </div>
+      </div>
+
+      <button class="action-button blue wide robot-action" onclick="sendMoveXYZ()">IR A XYZ</button>
+
+      <div class="section-label">Jog cartesiano</div>
+      <div class="panel-grid-3">
+        <button class="action-button dark robot-action" onclick="jog('x', 1)">X+</button>
+        <button class="action-button dark robot-action" onclick="jog('y', 1)">Y+</button>
+        <button class="action-button dark robot-action" onclick="jog('z', 1)">Z+</button>
+        <button class="action-button dark robot-action" onclick="jog('x', -1)">X-</button>
+        <button class="action-button dark robot-action" onclick="jog('y', -1)">Y-</button>
+        <button class="action-button dark robot-action" onclick="jog('z', -1)">Z-</button>
+      </div>
+
+      <div class="section-label">Paso jog</div>
+      <select id="jogStepSelect">
+        <option value="0.005">5 mm</option>
+        <option value="0.010" selected>10 mm</option>
+        <option value="0.020">20 mm</option>
+      </select>
+    </div>
+
+    <div id="panel-program" class="drawer-panel">
+      <div class="section-label">Waypoints</div>
+
+      <div class="waypoint-toolbar">
+        <button class="action-button green instant-action" onclick="sendInstantCommand('record')">RECORD</button>
+        <button class="action-button dark instant-action" onclick="sendInstantCommand('list_recording')">LIST</button>
+        <button class="action-button red instant-action" onclick="clearProgram()">CLEAR</button>
+      </div>
+
+      <div id="waypointListProgram" class="waypoint-list">
+        <div class="waypoint-empty">Aún no hay waypoints grabados.</div>
+      </div>
+
+      <div class="section-label">Reproducción</div>
+      <div class="field-group">
+        <div class="field-label">Repeticiones</div>
+        <input id="repeatInputProgram" type="number" min="1" max="50" step="1" value="1" />
+      </div>
+
+      <div class="panel-grid-2">
+        <button class="action-button dark robot-action" onclick="sendPlayJoint()">PLAY JOINT</button>
+        <button class="action-button purple robot-action" onclick="sendPlayDLS()">PLAY DLS</button>
+      </div>
+
+      <div class="hint">
+        Los waypoints se actualizan desde ROS 2. Se muestra P1, P2, P3... y estado de garra OPEN/CLOSE.
+      </div>
+    </div>
+
+    <div id="panel-teach" class="drawer-panel">
+      <div class="mode-card">
+        <div class="mode-title">Modo Teach</div>
+        <div class="mode-text">
+          Cada RECORD guarda la configuración articular, la posición XYZ de la punta media del gripper y el estado del gripper.
+        </div>
+      </div>
+
+      <div class="section-label">Grabar punto actual</div>
+      <button class="action-button green wide instant-action" onclick="sendInstantCommand('record')">RECORD POINT ACTUAL</button>
+
+      <div class="section-label">Waypoints grabados</div>
+      <div id="waypointListTeach" class="waypoint-list">
+        <div class="waypoint-empty">Aún no hay waypoints grabados.</div>
+      </div>
+    </div>
+
+    <div id="panel-diagnostic" class="drawer-panel">
+      <div class="section-label">Estado backend</div>
+      <div id="backendStatusPanel" class="status-text">--</div>
+
+      <div class="section-label">Joint states</div>
+      <div id="jointTextPanel" class="status-text">--</div>
+
+      <div class="section-label">Tópicos usados</div>
+      <div class="topic-chip">/teach_pendant/command</div>
+      <div class="topic-chip">/teach_pendant/move_xyz</div>
+      <div class="topic-chip">/teach_pendant/status</div>
+      <div class="topic-chip">/teach_pendant/recorded_points</div>
+      <div class="topic-chip">/brazo/joint_states</div>
+      <div class="topic-chip">/brazo/q_ref</div>
+      <div class="topic-chip">/robot_description</div>
+    </div>
+
+    <div id="panel-connection" class="drawer-panel">
+      <div class="section-label">Rosbridge websocket</div>
+      <div class="field-group">
+        <div class="field-label">URL</div>
+        <input id="rosbridgeUrl" type="text" value="" />
+      </div>
+
+      <div class="panel-grid-2">
+        <button class="action-button green" onclick="connectROS()">CONECTAR</button>
+        <button class="action-button red" onclick="disconnectROS()">DESCONECTAR</button>
+      </div>
+
+      <div class="hint">
+        Desde celular usa la IP de la PC. Ejemplo: ws://192.168.1.50:9090
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ros = null;
+    let connected = false;
+    let robotEnabled = false;
+    let robotBusy = false;
+
+    let commandTopic = null;
+    let moveXYZTopic = null;
+    let statusTopic = null;
+    let jointTopic = null;
+    let robotDescriptionTopic = null;
+    let recordedPointsTopic = null;
+
+    let scene = null;
+    let camera = null;
+    let renderer = null;
+    let controls = null;
+    let robotModel = null;
+    let miniRvizStarted = false;
+
+    let currentXYZ = { x: 0.200, y: 0.000, z: 0.180 };
+    let speedScale = 1.0;
+    let lastGripperValue = 0.0;
+    let localWaypoints = [];
+
+    window.addEventListener("load", function () {
+      const host = window.location.hostname || "localhost";
+      document.getElementById("rosbridgeUrl").value = "ws://" + host + ":9090";
+
+      initViewer();
+      renderWaypoints([]);
+      setBackendStatus("Interfaz cargada. Conecte rosbridge.");
+      updateButtons();
+    });
+
+    window.addEventListener("resize", function () {
+      if (!renderer || !camera) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function initViewer() {
+      const container = document.getElementById("viewer");
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 10);
+      camera.up.set(0, 0, 1);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.rotateSpeed = 0.85;
+      controls.zoomSpeed = 0.85;
+      controls.panSpeed = 0.65;
+      controls.screenSpacePanning = false;
+      controls.minDistance = 0.16;
+      controls.maxDistance = 2.2;
+
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x253044, 1.2);
+      scene.add(hemi);
+
+      const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+      dir.position.set(0.8, -0.8, 1.5);
+      scene.add(dir);
+
+      const grid = new THREE.GridHelper(0.8, 16);
+      grid.rotation.x = Math.PI / 2;
+      grid.position.z = 0.0;
+      scene.add(grid);
+
+      const axes = new THREE.AxesHelper(0.18);
+      scene.add(axes);
+
+      resetCamera();
+      animate();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    function resetCamera() {
+      if (!camera || !controls) return;
+
+      const target = new THREE.Vector3(0.0, 0.0, 0.18);
+
+      camera.up.set(0, 0, 1);
+      camera.position.set(0.58, -0.72, 0.42);
+      camera.lookAt(target);
+
+      controls.target.copy(target);
+      controls.update();
+    }
+
+    function startMiniRviz() {
+      if (!connected) {
+        setBackendStatus("Conecte ROS antes de iniciar la vista 3D.");
+        return;
+      }
+
+      if (miniRvizStarted) {
+        setBackendStatus("Vista 3D ya iniciada.");
+        return;
+      }
+
+      miniRvizStarted = true;
+      requestRobotDescription();
+      setBackendStatus("Solicitando /robot_description para cargar URDF.");
+    }
+
+    function prepareUrdfForWeb(urdfText) {
+      let text = urdfText;
+
+      text = text.replaceAll("package://ensam_of/meshes/", "meshes/");
+      text = text.replaceAll("package://ensam_of/", "ensam_of/");
+
+      text = text.replace(
+        /<mesh([^>]*filename="[^"]+"(?![^>]*scale=)[^>]*)\/>/g,
+        '<mesh$1 scale="0.001 0.001 0.001"/>'
+      );
+
+      return text;
+    }
+
+    function requestRobotDescription() {
+      if (!ros) return;
+
+      robotDescriptionTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/robot_description",
+        messageType: "std_msgs/String"
+      });
+
+      let received = false;
+
+      robotDescriptionTopic.subscribe(function (msg) {
+        if (received) return;
+        received = true;
+
+        try {
+          loadURDF(prepareUrdfForWeb(msg.data));
+          setBackendStatus("URDF cargado en la vista 3D.");
+        } catch (err) {
+          setBackendStatus("ERROR cargando URDF: " + err.message);
+        }
+
+        robotDescriptionTopic.unsubscribe();
+      });
+    }
+
+    function loadURDF(urdfText) {
+      if (robotModel) {
+        scene.remove(robotModel);
+        robotModel = null;
+      }
+
+      const loader = new URDFLoader();
+      loader.packages = "";
+
+      robotModel = loader.parse(urdfText);
+      robotModel.rotation.set(0, 0, 0);
+      robotModel.position.set(0, 0, 0);
+
+      scene.add(robotModel);
+      resetCamera();
+    }
+
+    function connectROS() {
+      const url = document.getElementById("rosbridgeUrl").value.trim();
+
+      if (!url) {
+        setBackendStatus("Ingrese URL de rosbridge.");
+        return;
+      }
+
+      if (ros) {
+        try { ros.close(); } catch (e) {}
+      }
+
+      ros = new ROSLIB.Ros({ url: url });
+
+      ros.on("connection", function () {
+        connected = true;
+        setupTopics();
+        setBackendStatus("Conectado a rosbridge: " + url);
+        updateButtons();
+      });
+
+      ros.on("error", function () {
+        connected = false;
+        setBackendStatus("ERROR de conexión con rosbridge.");
+        updateButtons();
+      });
+
+      ros.on("close", function () {
+        connected = false;
+        robotEnabled = false;
+        robotBusy = false;
+        setBackendStatus("Conexión rosbridge cerrada.");
+        updateButtons();
+      });
+    }
+
+    function disconnectROS() {
+      if (ros) {
+        try { ros.close(); } catch (e) {}
+      }
+
+      connected = false;
+      robotEnabled = false;
+      robotBusy = false;
+      updateButtons();
+    }
+
+    function setupTopics() {
+      commandTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/teach_pendant/command",
+        messageType: "std_msgs/String"
+      });
+
+      moveXYZTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/teach_pendant/move_xyz",
+        messageType: "std_msgs/Float32MultiArray"
+      });
+
+      statusTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/teach_pendant/status",
+        messageType: "std_msgs/String"
+      });
+
+      jointTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/brazo/joint_states",
+        messageType: "sensor_msgs/JointState"
+      });
+
+      recordedPointsTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: "/teach_pendant/recorded_points",
+        messageType: "std_msgs/String"
+      });
+
+      statusTopic.subscribe(function (msg) {
+        setBackendStatus(msg.data);
+        processBackendStatus(msg.data);
+        updateButtons();
+      });
+
+      jointTopic.subscribe(function (msg) {
+        updateJointStates(msg);
+      });
+
+      recordedPointsTopic.subscribe(function (msg) {
+        try {
+          const payload = JSON.parse(msg.data);
+          if (payload && Array.isArray(payload.points)) {
+            localWaypoints = payload.points.map(function (p, idx) {
+              return {
+                index: p.index || idx + 1,
+                name: p.name || "P" + (idx + 1),
+                description: p.description || "Waypoint enseñado " + (idx + 1),
+                gripper_state: String(p.gripper_state || inferGripperState(p.gripper)).toUpperCase()
+              };
+            });
+
+            renderWaypoints(localWaypoints);
+          }
+        } catch (err) {
+          console.warn("recorded_points inválido:", err);
+        }
+      });
+
+      setTimeout(function () {
+        sendCommandNoBusy("list_recording");
+      }, 400);
+    }
+
+    function updateJointStates(msg) {
+      const desired = ["Joint_1", "Joint_2", "Joint_3", "Joint_4", "Joint_5", "Joint_Griper"];
+      const labels = ["J1", "J2", "J3", "J4", "J5", "G"];
+      const values = {};
+
+      for (let i = 0; i < msg.name.length; i++) {
+        values[msg.name[i]] = msg.position[i];
+      }
+
+      if (values["Joint_Griper"] !== undefined) {
+        lastGripperValue = Number(values["Joint_Griper"]);
+      }
+
+      const grid = document.getElementById("jointGrid");
+      grid.innerHTML = "";
+
+      const lines = [];
+
+      desired.forEach(function (name, idx) {
+        const val = values[name];
+        const shown = val === undefined ? "--" : Number(val).toFixed(3);
+
+        const div = document.createElement("div");
+        div.className = "joint-item";
+        div.textContent = labels[idx] + ": " + shown;
+        grid.appendChild(div);
+
+        lines.push(labels[idx] + " = " + shown);
+
+        if (robotModel && val !== undefined && typeof robotModel.setJointValue === "function") {
+          try {
+            robotModel.setJointValue(name, val);
+          } catch (e) {}
+        }
+      });
+
+      document.getElementById("jointTextPanel").textContent = lines.join("\n");
+    }
+
+    function inferGripperState(value) {
+      const v = Number(value);
+      if (Number.isNaN(v)) return lastGripperValue < -0.70 ? "OPEN" : "CLOSE";
+      return v < -0.70 ? "OPEN" : "CLOSE";
+    }
+
+    function waypointDescription(index) {
+      const labels = [
+        "Arriba del fusible",
+        "Abajo en el fusible",
+        "Arriba del fusible",
+        "Arriba del destino",
+        "Abajo en destino",
+        "Arriba del destino"
+      ];
+
+      if (index >= 1 && index <= labels.length) return labels[index - 1];
+      return "Waypoint enseñado " + index;
+    }
+
+    function addLocalWaypointFromStatus(text) {
+      const match = String(text).match(/Grabado\s+(P\d+)/i);
+      if (!match) return;
+
+      const name = match[1].toUpperCase();
+      const existing = localWaypoints.find(function (p) { return p.name === name; });
+      if (existing) return;
+
+      const index = localWaypoints.length + 1;
+      const state = inferGripperState(lastGripperValue);
+
+      localWaypoints.push({
+        index: index,
+        name: name,
+        description: waypointDescription(index),
+        gripper_state: state
+      });
+
+      renderWaypoints(localWaypoints);
+    }
+
+    function renderWaypoints(points) {
+      const containers = [
+        document.getElementById("waypointListProgram"),
+        document.getElementById("waypointListTeach")
+      ];
+
+      const list = Array.isArray(points) ? points : [];
+
+      let html = "";
+
+      if (list.length === 0) {
+        html = '<div class="waypoint-empty">Aún no hay waypoints grabados.</div>';
+      } else {
+        html = list.map(function (p, idx) {
+          const index = p.index || idx + 1;
+          const name = p.name || "P" + index;
+          const desc = p.description || waypointDescription(index);
+          const state = String(p.gripper_state || "CLOSE").toUpperCase() === "OPEN" ? "OPEN" : "CLOSE";
+          const badgeClass = state === "OPEN" ? "badge-open" : "badge-close";
+
+          return (
+            '<div class="waypoint-item">' +
+              '<div class="waypoint-index">' + index + '</div>' +
+              '<div>' +
+                '<div class="waypoint-name">' + name + '</div>' +
+                '<div class="waypoint-desc">' + desc + '</div>' +
+              '</div>' +
+              '<div class="waypoint-badge ' + badgeClass + '">' + state + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      containers.forEach(function (container) {
+        if (container) container.innerHTML = html;
+      });
+    }
+
+    function setBackendStatus(text) {
+      const value = String(text);
+      document.getElementById("backendStatus").textContent = value;
+      document.getElementById("backendStatusPanel").textContent = value;
+    }
+
+    function processBackendStatus(text) {
+      const t = String(text).toLowerCase();
+
+      addLocalWaypointFromStatus(text);
+
+      if (
+        t.includes("programa grabado limpiado") ||
+        t.includes("clear")
+      ) {
+        localWaypoints = [];
+        renderWaypoints(localWaypoints);
+      }
+
+      if (
+        t.includes("comando recibido: record") ||
+        t.includes("grabado p") ||
+        t.includes("programa grabado") ||
+        t.includes("programa grabado vacío") ||
+        t.includes("velocidad configurada")
+      ) {
+        robotBusy = false;
+        return;
+      }
+
+      if (
+        t.includes("trayectoria") ||
+        t.includes("moviendo") ||
+        t.includes("programa pick-and-place iniciado") ||
+        t.includes("paso ") ||
+        t.includes("iniciando play") ||
+        t.includes("play dls repetición") ||
+        t.includes("play joint repetición")
+      ) {
+        robotBusy = true;
+      }
+
+      if (
+        t.includes("terminado") ||
+        t.includes("finalizado") ||
+        t.includes("finalizada") ||
+        t.includes("error") ||
+        t.includes("cancelado") ||
+        t.includes("stop solicitado") ||
+        t.includes("punto ya alcanzado")
+      ) {
+        robotBusy = false;
+      }
+    }
+
+    function updateButtons() {
+      const connectionPill = document.getElementById("connectionPill");
+      const robotPill = document.getElementById("robotPill");
+      const speedPill = document.getElementById("speedPill");
+
+      connectionPill.textContent = connected ? "CONECTADO" : "DESCONECTADO";
+      connectionPill.className = connected ? "pill ok" : "pill bad";
+
+      if (!connected) {
+        robotPill.textContent = "ROBOT SIN CONEXIÓN";
+        robotPill.className = "pill bad";
+      } else if (robotBusy) {
+        robotPill.textContent = "ROBOT OCUPADO";
+        robotPill.className = "pill warn";
+      } else if (robotEnabled) {
+        robotPill.textContent = "ROBOT HABILITADO";
+        robotPill.className = "pill ok";
+      } else {
+        robotPill.textContent = "ROBOT BLOQUEADO";
+        robotPill.className = "pill warn";
+      }
+
+      speedPill.textContent = "VEL " + Math.round(speedScale * 100) + "%";
+
+      document.querySelectorAll(".robot-action").forEach(function (btn) {
+        btn.disabled = !(connected && robotEnabled && !robotBusy);
+      });
+
+      document.querySelectorAll(".instant-action").forEach(function (btn) {
+        btn.disabled = !(connected && !robotBusy);
+      });
+
+      document.getElementById("enableBtn").disabled = !connected || robotBusy;
+      document.getElementById("disableBtn").disabled = !connected;
+    }
+
+    function canSendRobotCommand() {
+      if (!connected || !commandTopic) {
+        setBackendStatus("No hay conexión ROS.");
+        return false;
+      }
+
+      if (!robotEnabled) {
+        setBackendStatus("Robot bloqueado. Presione ENABLE ROBOT.");
+        return false;
+      }
+
+      if (robotBusy) {
+        setBackendStatus("Robot ocupado. Espere a que termine la tarea actual.");
+        return false;
+      }
+
+      return true;
+    }
+
+    function canSendInstantCommand() {
+      if (!connected || !commandTopic) {
+        setBackendStatus("No hay conexión ROS.");
+        return false;
+      }
+
+      if (robotBusy) {
+        setBackendStatus("Robot ocupado. Espere a que termine la tarea actual.");
+        return false;
+      }
+
+      return true;
+    }
+
+    function sendCommand(command) {
+      if (!canSendRobotCommand()) return;
+
+      commandTopic.publish(new ROSLIB.Message({ data: command }));
+      robotBusy = true;
+
+      setBackendStatus("Comando enviado: " + command);
+      updateButtons();
+    }
+
+    function sendInstantCommand(command) {
+      if (!canSendInstantCommand()) return;
+
+      commandTopic.publish(new ROSLIB.Message({ data: command }));
+      robotBusy = false;
+
+      setBackendStatus("Comando enviado: " + command);
+      updateButtons();
+    }
+
+    function sendCommandNoBusy(command) {
+      if (!connected || !commandTopic) return;
+      commandTopic.publish(new ROSLIB.Message({ data: command }));
+    }
+
+    function clearProgram() {
+      localWaypoints = [];
+      renderWaypoints(localWaypoints);
+      sendInstantCommand("clear_recording");
+    }
+
+    function enableRobot() {
+      if (!connected) {
+        setBackendStatus("Conecte ROS antes de habilitar.");
+        return;
+      }
+
+      robotEnabled = true;
+      setBackendStatus("Robot habilitado por operador.");
+      updateButtons();
+    }
+
+    function disableRobot() {
+      robotEnabled = false;
+      robotBusy = false;
+      setBackendStatus("Robot bloqueado por operador.");
+      updateButtons();
+    }
+
+    function emergencyStop() {
+      if (connected && commandTopic) {
+        commandTopic.publish(new ROSLIB.Message({ data: "stop" }));
+      }
+
+      robotBusy = false;
+      robotEnabled = false;
+      setBackendStatus("STOP enviado. Robot bloqueado.");
+      updateButtons();
+    }
+
+    function getRepeatCount() {
+      const op = document.getElementById("repeatInputOperator");
+      const pr = document.getElementById("repeatInputProgram");
+
+      let val = parseInt(op.value, 10);
+
+      if (document.activeElement === pr) {
+        val = parseInt(pr.value, 10);
+      }
+
+      if (Number.isNaN(val)) val = 1;
+      return Math.max(1, Math.min(val, 50));
+    }
+
+    function syncRepeatInputs(value) {
+      document.getElementById("repeatInputOperator").value = value;
+      document.getElementById("repeatInputProgram").value = value;
+    }
+
+    document.addEventListener("input", function (ev) {
+      if (ev.target && (ev.target.id === "repeatInputOperator" || ev.target.id === "repeatInputProgram")) {
+        syncRepeatInputs(ev.target.value);
+      }
+    });
+
+    function sendPlayJoint() {
+      sendCommand("play_joint " + getRepeatCount());
+    }
+
+    function sendPlayDLS() {
+      sendCommand("play_dls " + getRepeatCount());
+    }
+
+    function sendMoveXYZ() {
+      if (!canSendRobotCommand()) return;
+
+      const x = parseFloat(document.getElementById("xInput").value);
+      const y = parseFloat(document.getElementById("yInput").value);
+      const z = parseFloat(document.getElementById("zInput").value);
+
+      if ([x, y, z].some(function (v) { return Number.isNaN(v); })) {
+        setBackendStatus("ERROR: XYZ inválido.");
+        return;
+      }
+
+      currentXYZ = { x: x, y: y, z: z };
+
+      moveXYZTopic.publish(new ROSLIB.Message({
+        data: [x, y, z]
+      }));
+
+      robotBusy = true;
+      setBackendStatus("move_xyz enviado: [" + x.toFixed(3) + ", " + y.toFixed(3) + ", " + z.toFixed(3) + "]");
+      updateButtons();
+    }
+
+    function jog(axis, sign) {
+      const step = parseFloat(document.getElementById("jogStepSelect").value || "0.010");
+
+      const xInput = document.getElementById("xInput");
+      const yInput = document.getElementById("yInput");
+      const zInput = document.getElementById("zInput");
+
+      let x = parseFloat(xInput.value);
+      let y = parseFloat(yInput.value);
+      let z = parseFloat(zInput.value);
+
+      if (Number.isNaN(x)) x = currentXYZ.x;
+      if (Number.isNaN(y)) y = currentXYZ.y;
+      if (Number.isNaN(z)) z = currentXYZ.z;
+
+      if (axis === "x") x += sign * step;
+      if (axis === "y") y += sign * step;
+      if (axis === "z") z += sign * step;
+
+      x = Math.max(-0.320, Math.min(0.320, x));
+      y = Math.max(-0.320, Math.min(0.320, y));
+      z = Math.max(0.040, Math.min(0.450, z));
+
+      xInput.value = x.toFixed(3);
+      yInput.value = y.toFixed(3);
+      zInput.value = z.toFixed(3);
+
+      sendMoveXYZ();
+    }
+
+    function setSpeedFromSlider(value) {
+      const percent = parseInt(value, 10);
+      speedScale = percent / 100.0;
+
+      document.getElementById("speedValue").textContent = percent + "%";
+      document.getElementById("speedPill").textContent = "VEL " + percent + "%";
+    }
+
+    function publishSpeed() {
+      if (!connected || !commandTopic) return;
+      sendCommandNoBusy("speed " + speedScale.toFixed(2));
+      setBackendStatus("Velocidad enviada: " + Math.round(speedScale * 100) + "%");
+    }
+
+    function openPanel(name) {
+      document.getElementById("drawer").classList.remove("hidden");
+
+      document.querySelectorAll(".drawer-panel").forEach(function (panel) {
+        panel.classList.remove("active");
+      });
+
+      document.querySelectorAll(".rail-button").forEach(function (btn) {
+        btn.classList.remove("active");
+      });
+
+      const panel = document.getElementById("panel-" + name);
+      if (panel) panel.classList.add("active");
+
+      const btn = document.querySelector('.rail-button[data-panel="' + name + '"]');
+      if (btn) btn.classList.add("active");
+
+      const titleMap = {
+        operator: "OPERADOR",
+        manual: "MOVIMIENTO MANUAL",
+        program: "PROGRAMA",
+        teach: "TEACH",
+        diagnostic: "ESTADO",
+        connection: "CONEXIÓN"
+      };
+
+      document.getElementById("drawerTitle").textContent = titleMap[name] || name.toUpperCase();
+    }
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("hidden");
+    }
+  </script>
+</body>
+</html>
